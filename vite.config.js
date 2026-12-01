@@ -1,6 +1,64 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
+import { execSync } from 'child_process'
+
+function readGitValue(cmd, fallback = '') {
+  try {
+    return execSync(cmd, { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim() || fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function getDeployMetadata() {
+  const fullSha = process.env.GITHUB_SHA || readGitValue('git rev-parse HEAD', 'local');
+  const shortSha = fullSha === 'local' ? 'local' : fullSha.slice(0, 7);
+  const runNumber = process.env.GITHUB_RUN_NUMBER || '';
+  const runId = process.env.GITHUB_RUN_ID || '';
+  const branch = process.env.GITHUB_REF_NAME || readGitValue('git rev-parse --abbrev-ref HEAD', 'local');
+  const deployedAt = runId
+    ? new Date().toISOString()
+    : (readGitValue('git log -1 --format=%cI') || new Date().toISOString());
+
+  return {
+    deployId: runNumber ? `#${runNumber} · ${shortSha}` : shortSha,
+    shortSha,
+    runNumber,
+    runId,
+    branch,
+    deployedAt,
+    source: runId ? 'github-actions' : 'local',
+  };
+}
+
+// Serves and emits /version.json containing current deploy metadata for version verification
+function deployMetadataPlugin(deployMetadata) {
+  const jsonPayload = JSON.stringify(deployMetadata, null, 2);
+  return {
+    name: 'deploy-metadata-plugin',
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        if (req.method === 'GET' && req.url && req.url.split('?')[0].endsWith('/version.json')) {
+          res.writeHead(200, {
+            'Content-Type': 'application/json; charset=utf-8',
+            'Cache-Control': 'no-store',
+          });
+          res.end(jsonPayload);
+          return;
+        }
+        next();
+      });
+    },
+    generateBundle() {
+      this.emitFile({
+        type: 'asset',
+        fileName: 'version.json',
+        source: jsonPayload,
+      });
+    },
+  };
+}
 
 // Custom Vite middleware to handle Web Share Target POST /share-target over LAN / HTTP
 function shareTargetDevPlugin() {
@@ -145,9 +203,14 @@ function shareTargetDevPlugin() {
   };
 }
 
+const deployMetadata = getDeployMetadata();
+
 // https://vite.dev/config/
 export default defineConfig({
   base: './',
+  define: {
+    'import.meta.env.VITE_DEPLOY_INFO': JSON.stringify(JSON.stringify(deployMetadata)),
+  },
   server: {
     host: true, // Listen on all network addresses (0.0.0.0)
     port: 5173,
@@ -160,5 +223,6 @@ export default defineConfig({
     react(),
     tailwindcss(),
     shareTargetDevPlugin(),
+    deployMetadataPlugin(deployMetadata),
   ],
 })

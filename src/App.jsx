@@ -574,7 +574,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-dvh flex flex-col bg-[#1c1c1e] text-[#e1e1e0] font-sans pb-20 xs:pb-24 lg:pb-6">
+    <div className={`min-h-dvh flex flex-col bg-[#1c1c1e] text-[#e1e1e0] font-sans ${image ? 'pb-20 xs:pb-24 lg:pb-6' : 'pb-3 sm:pb-5'}`}>
       {/* Toast Notification */}
       {toast && (
         <div className="fixed top-3 xs:top-4 left-1/2 -translate-x-1/2 z-50 flex items-center gap-1.5 xs:gap-2 px-3 xs:px-4 py-2 xs:py-2.5 rounded-2xl bg-[#2a2a2c] text-[#e1e1e0] text-[11px] xs:text-xs font-semibold shadow-2xl shadow-black/60 border border-[#a9967f]/50 animate-fade-in max-w-[90vw] truncate">
@@ -584,7 +584,7 @@ export default function App() {
       )}
 
       {/* Main Studio Viewport */}
-      <main className="flex-1 w-full max-w-7xl mx-auto p-1.5 xs:p-2.5 sm:p-5">
+      <main className="flex-1 flex flex-col w-full max-w-7xl mx-auto p-1.5 xs:p-2.5 sm:p-5">
         {!image ? (
           <EmptyState
             onFileSelect={(file) => handleLoadImage(file, file.name)}
