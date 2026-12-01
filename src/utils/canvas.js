@@ -32,41 +32,84 @@ export function drawRoundedRectPath(ctx, x, y, width, height, radius) {
   ctx.closePath();
 }
 
-// Preloaded FHD noise texture (1920x1080) for pixel-perfect 1:1 crop/repeat mapping
-let noiseTextureImg = null;
-let noiseTexturePromise = null;
+// Noise source caches: FHD bitmap texture (1920x1080) & SVG feTurbulence fractal tile (512x512 seamless)
+const SVG_FRACTAL_TILE_SIZE = 512;
+const SVG_FRACTAL_DATA_URI =
+  'data:image/svg+xml;charset=utf-8,' +
+  encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${SVG_FRACTAL_TILE_SIZE}" height="${SVG_FRACTAL_TILE_SIZE}" viewBox="0 0 ${SVG_FRACTAL_TILE_SIZE} ${SVG_FRACTAL_TILE_SIZE}">
+      <filter id="fn" x="0%" y="0%" width="100%" height="100%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" seed="42" stitchTiles="stitch" />
+        <feColorMatrix type="saturate" values="0" />
+        <feComponentTransfer>
+          <feFuncA type="linear" slope="0" intercept="1" />
+        </feComponentTransfer>
+      </filter>
+      <rect width="100%" height="100%" filter="url(#fn)" />
+    </svg>`
+  );
+
+const noiseSources = {
+  texture: { img: null, promise: null, baseCanvas: null, basePixels: null, width: 0, height: 0 },
+  svg: { img: null, promise: null, baseCanvas: null, basePixels: null, width: 0, height: 0 },
+};
 const noiseTextureListeners = new Set();
 
 // Reusable offscreen buffer for fast LUT-based gamma adjustment without memory churn
-let baseNoisePixels = null;
 let gammaNoiseCanvas = null;
 let gammaNoiseCtx = null;
 let gammaNoiseImageData = null;
-let cachedGammaKey = null;
+let cachedSourceGammaKey = null;
 
-export function ensureNoiseTextureLoaded() {
-  if (noiseTextureImg && noiseTextureImg.complete && noiseTextureImg.naturalWidth > 0) {
-    return Promise.resolve(noiseTextureImg);
+function loadNoiseImage(type, url) {
+  const entry = noiseSources[type];
+  if (!entry) return Promise.resolve(null);
+  if (entry.baseCanvas) return Promise.resolve(entry.baseCanvas);
+  if (entry.img && entry.img.complete && entry.img.naturalWidth > 0) {
+    return Promise.resolve(entry.img);
   }
-  if (noiseTexturePromise) return noiseTexturePromise;
+  if (entry.promise) return entry.promise;
 
-  noiseTexturePromise = new Promise((resolve) => {
+  entry.promise = new Promise((resolve) => {
     const img = new Image();
     img.onload = () => {
-      noiseTextureImg = img;
-      baseNoisePixels = null;
-      cachedGammaKey = null;
+      entry.img = img;
+      entry.basePixels = null;
+      cachedSourceGammaKey = null;
+
+      // Pre-rasterize SVG fractal noise into a clean 512x512 canvas tile so Safari/Android
+      // never exhibit cross-browser createPattern(svgImg) quirks and exports stay fast & untainted
+      if (type === 'svg') {
+        const svgCanvas = document.createElement('canvas');
+        svgCanvas.width = SVG_FRACTAL_TILE_SIZE;
+        svgCanvas.height = SVG_FRACTAL_TILE_SIZE;
+        const sCtx = svgCanvas.getContext('2d', { willReadFrequently: true });
+        if (sCtx) {
+          sCtx.drawImage(img, 0, 0, SVG_FRACTAL_TILE_SIZE, SVG_FRACTAL_TILE_SIZE);
+          entry.baseCanvas = svgCanvas;
+          entry.width = SVG_FRACTAL_TILE_SIZE;
+          entry.height = SVG_FRACTAL_TILE_SIZE;
+        }
+      }
+
       noiseTextureListeners.forEach((cb) => cb());
-      resolve(img);
+      resolve(entry.baseCanvas || img);
     };
     img.onerror = () => {
-      noiseTexturePromise = null;
+      entry.promise = null;
       resolve(null);
     };
-    img.src = noiseTextureUrl;
+    img.src = url;
   });
 
-  return noiseTexturePromise;
+  return entry.promise;
+}
+
+export function ensureNoiseTextureLoaded(type = 'texture') {
+  if (type === 'svg') {
+    return loadNoiseImage('svg', SVG_FRACTAL_DATA_URI);
+  }
+  return loadNoiseImage('texture', noiseTextureUrl);
 }
 
 export function onNoiseTextureLoaded(cb) {
@@ -75,35 +118,47 @@ export function onNoiseTextureLoaded(cb) {
 }
 
 if (typeof window !== 'undefined') {
-  ensureNoiseTextureLoaded();
+  ensureNoiseTextureLoaded('texture');
+  ensureNoiseTextureLoaded('svg');
 }
 
-function getAdjustedNoiseSource(gamma = 1.0) {
-  if (!noiseTextureImg || !noiseTextureImg.complete || noiseTextureImg.naturalWidth === 0) {
+function getAdjustedNoiseSource(gamma = 1.0, noiseType = 'texture') {
+  const type = noiseType === 'svg' ? 'svg' : 'texture';
+  const entry = noiseSources[type];
+  const rawSource = entry.baseCanvas || (entry.img && entry.img.complete && entry.img.naturalWidth > 0 ? entry.img : null);
+  if (!rawSource) {
+    // Ensure async preload has started if requested lazily
+    ensureNoiseTextureLoaded(type);
     return null;
   }
 
   const normGamma = Math.max(0.25, Math.min(2.5, Number(gamma) || 1.0));
   if (Math.abs(normGamma - 1.0) < 0.01) {
-    return noiseTextureImg;
+    return rawSource;
   }
 
-  const gammaKey = normGamma.toFixed(2);
-  if (gammaNoiseCanvas && cachedGammaKey === gammaKey) {
+  const cacheKey = `${type}_${normGamma.toFixed(2)}`;
+  if (gammaNoiseCanvas && cachedSourceGammaKey === cacheKey) {
     return gammaNoiseCanvas;
   }
 
-  const w = noiseTextureImg.naturalWidth;
-  const h = noiseTextureImg.naturalHeight;
+  const w = entry.baseCanvas ? entry.width : rawSource.naturalWidth;
+  const h = entry.baseCanvas ? entry.height : rawSource.naturalHeight;
 
-  if (!baseNoisePixels) {
-    const decodeCanvas = document.createElement('canvas');
-    decodeCanvas.width = w;
-    decodeCanvas.height = h;
-    const decodeCtx = decodeCanvas.getContext('2d', { willReadFrequently: true });
-    if (!decodeCtx) return noiseTextureImg;
-    decodeCtx.drawImage(noiseTextureImg, 0, 0);
-    baseNoisePixels = decodeCtx.getImageData(0, 0, w, h).data;
+  if (!entry.basePixels) {
+    if (entry.baseCanvas) {
+      const baseCtx = entry.baseCanvas.getContext('2d', { willReadFrequently: true });
+      if (!baseCtx) return rawSource;
+      entry.basePixels = baseCtx.getImageData(0, 0, w, h).data;
+    } else {
+      const decodeCanvas = document.createElement('canvas');
+      decodeCanvas.width = w;
+      decodeCanvas.height = h;
+      const decodeCtx = decodeCanvas.getContext('2d', { willReadFrequently: true });
+      if (!decodeCtx) return rawSource;
+      decodeCtx.drawImage(rawSource, 0, 0);
+      entry.basePixels = decodeCtx.getImageData(0, 0, w, h).data;
+    }
   }
 
   if (!gammaNoiseCanvas || gammaNoiseCanvas.width !== w || gammaNoiseCanvas.height !== h) {
@@ -111,7 +166,7 @@ function getAdjustedNoiseSource(gamma = 1.0) {
     gammaNoiseCanvas.width = w;
     gammaNoiseCanvas.height = h;
     gammaNoiseCtx = gammaNoiseCanvas.getContext('2d');
-    if (!gammaNoiseCtx) return noiseTextureImg;
+    if (!gammaNoiseCtx) return rawSource;
     gammaNoiseImageData = gammaNoiseCtx.createImageData(w, h);
   }
 
@@ -122,7 +177,7 @@ function getAdjustedNoiseSource(gamma = 1.0) {
     lut[i] = Math.round(Math.pow(i / 255, invGamma) * 255);
   }
 
-  const src = baseNoisePixels;
+  const src = entry.basePixels;
   const dst = gammaNoiseImageData.data;
   for (let i = 0, len = src.length; i < len; i += 4) {
     dst[i] = lut[src[i]];
@@ -132,15 +187,15 @@ function getAdjustedNoiseSource(gamma = 1.0) {
   }
 
   gammaNoiseCtx.putImageData(gammaNoiseImageData, 0, 0);
-  cachedGammaKey = gammaKey;
+  cachedSourceGammaKey = cacheKey;
   return gammaNoiseCanvas;
 }
 
-function getNoisePattern(ctx, gamma = 1.0) {
+function getNoisePattern(ctx, gamma = 1.0, noiseType = 'texture') {
   try {
-    const source = getAdjustedNoiseSource(gamma);
+    const source = getAdjustedNoiseSource(gamma, noiseType);
     if (!source) return null;
-    // 'repeat' maps 1:1 pixels (crops if canvas <= 1920x1080, tiles seamlessly if larger) without resizing
+    // 'repeat' maps 1:1 pixels (crops if canvas <= source dimensions, tiles seamlessly if larger) without resizing
     return ctx.createPattern(source, 'repeat');
   } catch (e) {
     return null;
@@ -279,6 +334,7 @@ export function renderCanvas({
   glowBlur = 45,
   glowOpacity = 0.7,
   frostedGlass = false,
+  glassNoiseType = 'texture',
   glassRoughness = 0.45,
   glassBlendMode = 'overlay',
   glassGamma = 1.0,
@@ -366,9 +422,9 @@ export function renderCanvas({
       ctx.restore();
     }
 
-    // Frosted Glass VFX (FHD pixel-perfect noise texture overlay)
+    // Frosted Glass VFX (FHD noise.png texture or SVG feTurbulence fractal noise, mapped 1:1)
     if (frostedGlass) {
-      const pattern = getNoisePattern(ctx, glassGamma);
+      const pattern = getNoisePattern(ctx, glassGamma, glassNoiseType);
       if (pattern) {
         ctx.save();
         const allowedModes = ['overlay', 'screen', 'multiply'];

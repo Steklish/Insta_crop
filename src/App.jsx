@@ -58,6 +58,7 @@ export default function App() {
   const [showBackground, setShowBackground] = useState(() => initialSettings?.showBackground ?? true);
   const [solidBackgroundColor, setSolidBackgroundColor] = useState(() => initialSettings?.solidBackgroundColor ?? '#0b0f19');
   const [frostedGlass, setFrostedGlass] = useState(() => initialSettings?.frostedGlass ?? false);
+  const [glassNoiseType, setGlassNoiseType] = useState(() => initialSettings?.glassNoiseType ?? 'texture');
   const [glassRoughness, setGlassRoughness] = useState(() => initialSettings?.glassRoughness ?? 0.45);
   const [glassBlendMode, setGlassBlendMode] = useState(() => initialSettings?.glassBlendMode ?? 'overlay');
   const [glassGamma, setGlassGamma] = useState(() => initialSettings?.glassGamma ?? 1.0);
@@ -222,6 +223,7 @@ export default function App() {
     showBackground,
     solidBackgroundColor,
     frostedGlass,
+    glassNoiseType,
     glassRoughness,
     glassBlendMode,
     glassGamma,
@@ -350,6 +352,7 @@ export default function App() {
     setShowBackground(true);
     setSolidBackgroundColor('#0b0f19');
     setFrostedGlass(false);
+    setGlassNoiseType('texture');
     setGlassRoughness(0.45);
     setGlassBlendMode('overlay');
     setGlassGamma(1.0);
@@ -414,6 +417,7 @@ export default function App() {
     if (typeof settings.glowBlur === 'number') setGlowBlur(settings.glowBlur);
     if (typeof settings.glowOpacity === 'number') setGlowOpacity(settings.glowOpacity);
     if (typeof settings.frostedGlass === 'boolean') setFrostedGlass(settings.frostedGlass);
+    if (typeof settings.glassNoiseType === 'string') setGlassNoiseType(settings.glassNoiseType);
     if (typeof settings.glassRoughness === 'number') setGlassRoughness(settings.glassRoughness);
     if (typeof settings.glassBlendMode === 'string') setGlassBlendMode(settings.glassBlendMode);
     if (typeof settings.glassGamma === 'number') setGlassGamma(settings.glassGamma);
@@ -486,6 +490,7 @@ export default function App() {
     glowBlur,
     glowOpacity,
     frostedGlass,
+    glassNoiseType,
     glassRoughness,
     glassBlendMode,
     glassGamma,
@@ -545,6 +550,7 @@ export default function App() {
     glowBlur,
     glowOpacity,
     frostedGlass,
+    glassNoiseType,
     glassRoughness,
     glassBlendMode,
     glassGamma,
@@ -707,6 +713,8 @@ export default function App() {
                     setSolidBackgroundColor={setSolidBackgroundColor}
                     frostedGlass={frostedGlass}
                     setFrostedGlass={setFrostedGlass}
+                    glassNoiseType={glassNoiseType}
+                    setGlassNoiseType={setGlassNoiseType}
                     glassRoughness={glassRoughness}
                     setGlassRoughness={setGlassRoughness}
                     glassBlendMode={glassBlendMode}

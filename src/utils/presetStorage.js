@@ -34,6 +34,7 @@ export const DEFAULT_PRESET_SETTINGS = {
   glowBlur: 45,
   glowOpacity: 0.7,
   frostedGlass: false,
+  glassNoiseType: 'texture', // 'texture' | 'svg'
   glassRoughness: 0.45,
   glassBlendMode: 'overlay', // 'overlay' | 'screen' | 'multiply'
   glassGamma: 1.0,

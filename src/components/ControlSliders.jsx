@@ -41,6 +41,8 @@ export default function ControlSliders({
   setSolidBackgroundColor,
   frostedGlass = false,
   setFrostedGlass,
+  glassNoiseType = 'texture',
+  setGlassNoiseType,
   glassRoughness = 0.45,
   setGlassRoughness,
   glassBlendMode = 'overlay',
@@ -300,7 +302,11 @@ export default function ControlSliders({
                     <Sparkles className="w-4 h-4 text-[#a9967f]" />
                     <div>
                       <span className="text-xs font-bold text-[#e1e1e0]">Frosted Glass VFX</span>
-                      <p className="text-[10px] text-[#e1e1e0]/60">Pixel-perfect FHD noise texture overlay</p>
+                      <p className="text-[10px] text-[#e1e1e0]/60">
+                        {glassNoiseType === 'svg'
+                          ? 'Procedural SVG fractal noise overlay'
+                          : 'Pixel-perfect FHD noise texture overlay'}
+                      </p>
                     </div>
                   </div>
                   <label className="relative inline-flex items-center cursor-pointer">
@@ -316,6 +322,30 @@ export default function ControlSliders({
 
                 {frostedGlass && (
                   <div className="space-y-3 pt-1 border-t border-[#3a3a3c]/60 animate-fade-in">
+                    {/* Noise Source */}
+                    <div className="space-y-1.5">
+                      <span className="text-[11px] font-semibold text-[#e1e1e0] block">Noise Source</span>
+                      <div className="grid grid-cols-2 gap-1.5">
+                        {[
+                          { id: 'texture', label: 'Texture (FHD)' },
+                          { id: 'svg', label: 'SVG Fractal' },
+                        ].map((srcOpt) => (
+                          <button
+                            key={srcOpt.id}
+                            type="button"
+                            onClick={() => setGlassNoiseType?.(srcOpt.id)}
+                            className={`py-1.5 px-2 rounded-xl text-center border transition-all ${
+                              glassNoiseType === srcOpt.id
+                                ? 'bg-[#a9967f] text-[#1c1c1e] font-bold border-[#a9967f] shadow-sm'
+                                : 'bg-[#1c1c1e] border-[#3a3a3c] text-[#e1e1e0]/75 hover:text-white'
+                            }`}
+                          >
+                            <div className="text-[10px] font-bold truncate">{srcOpt.label}</div>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
                     {/* Blend Mode */}
                     <div className="space-y-1.5">
                       <span className="text-[11px] font-semibold text-[#e1e1e0] block">Blend Mode</span>

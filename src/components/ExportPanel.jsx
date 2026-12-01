@@ -175,7 +175,7 @@ export default function ExportPanel({
 
   const generateExportBlob = async () => {
     if (canvasProps?.frostedGlass) {
-      await ensureNoiseTextureLoaded();
+      await ensureNoiseTextureLoaded(canvasProps?.glassNoiseType || 'texture');
     }
 
     // Create an offscreen canvas with full target export dimensions
