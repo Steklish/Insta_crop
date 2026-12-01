@@ -230,8 +230,8 @@ export default function ControlSliders({
                 />
 
                 {/* Tint Color Swatches */}
-                <div className="flex items-center gap-2 pt-1">
-                  <span className="text-[11px] text-[#e1e1e0]/60">Tint:</span>
+                <div className="flex flex-wrap items-center gap-2 pt-1">
+                  <span className="text-[11px] text-[#e1e1e0]/70">Tint:</span>
                   <div className="flex items-center gap-1.5">
                     {TINT_COLORS.map((tc) => (
                       <button
@@ -356,7 +356,7 @@ export default function ControlSliders({
                         onChange={(e) => setGlassRoughness?.(parseFloat(e.target.value))}
                         className="w-full accent-[#a9967f] cursor-pointer"
                       />
-                      <div className="flex justify-between text-[9px] text-[#e1e1e0]/40 font-mono">
+                      <div className="flex justify-between text-[10px] text-[#e1e1e0]/60 font-mono">
                         <span>Subtle</span>
                         <span>Full</span>
                       </div>
@@ -372,7 +372,7 @@ export default function ControlSliders({
                             <button
                               type="button"
                               onClick={() => setGlassGamma?.(1.0)}
-                              className="px-1.5 py-0.2 rounded bg-[#3a3a3c] hover:bg-[#4a4a4c] text-[9px] text-[#e1e1e0]/80 hover:text-white transition-colors"
+                              className="px-1.5 py-0.2 rounded bg-[#3a3a3c] hover:bg-[#4a4a4c] text-[10px] text-[#e1e1e0]/85 hover:text-white transition-colors"
                               title="Reset gamma to 1.00"
                             >
                               1.00
@@ -389,7 +389,7 @@ export default function ControlSliders({
                         onChange={(e) => setGlassGamma?.(parseFloat(e.target.value))}
                         className="w-full accent-[#a9967f] cursor-pointer"
                       />
-                      <div className="flex justify-between text-[9px] text-[#e1e1e0]/40 font-mono">
+                      <div className="flex justify-between text-[10px] text-[#e1e1e0]/60 font-mono">
                         <span>Darker (0.25)</span>
                         <span>Neutral (1.0)</span>
                         <span>Brighter (2.5)</span>
@@ -534,7 +534,7 @@ export default function ControlSliders({
                 />
 
                 {/* Quick Presets */}
-                <div className="flex items-center gap-1.5 pt-1 overflow-x-auto pb-0.5">
+                <div className="flex flex-wrap items-center gap-1.5 pt-1">
                   {[
                     { label: '0% Flush', val: 0 },
                     { label: '4%', val: 0.04 },
@@ -861,7 +861,7 @@ export default function ControlSliders({
                 </div>
               </div>
             ) : (
-              <div className="p-3 rounded-2xl bg-[#1c1c1e] border border-dashed border-[#3a3a3c] flex items-center justify-between text-xs text-[#e1e1e0]/60 animate-fade-in">
+              <div className="p-3 rounded-2xl bg-[#1c1c1e] border border-dashed border-[#3a3a3c] flex flex-wrap items-center justify-between gap-2 text-xs text-[#e1e1e0]/70 animate-fade-in">
                 <span>Corner rounding is turned OFF (sharp 90° edges).</span>
                 <button
                   type="button"
@@ -869,7 +869,7 @@ export default function ControlSliders({
                     setEnableCornerRadius(true);
                     if (cornerRadius === 0) setCornerRadius(24);
                   }}
-                  className="px-3 py-1.5 rounded-xl bg-[#a9967f] text-[#1c1c1e] font-bold text-xs transition-colors"
+                  className="px-3 py-1.5 rounded-xl bg-[#a9967f] text-[#1c1c1e] font-bold text-xs transition-colors flex-shrink-0"
                 >
                   Turn On
                 </button>

@@ -502,17 +502,17 @@ export default function TextOverlayPanel({
 
             {/* Background Badge / Pill Style */}
             <div className="space-y-1.5 pt-1">
-              <label className="text-[10px] text-[#e1e1e0]/60 block">Badge / Pill Background</label>
-              <div className="grid grid-cols-3 xs:grid-cols-5 gap-1.5">
+              <label className="text-[10px] text-[#e1e1e0]/75 block">Badge / Pill Background</label>
+              <div className="grid grid-cols-3 sm:grid-cols-5 gap-1.5">
                 {BG_BADGE_STYLES.map((style) => (
                   <button
                     key={style.id}
                     type="button"
                     onClick={() => setTextBgStyle(style.id)}
-                    className={`py-1.5 px-2 rounded-xl text-[10px] font-semibold border transition-all text-center truncate ${
+                    className={`py-1.5 px-1.5 rounded-xl text-[10px] font-semibold border transition-all text-center whitespace-nowrap ${
                       textBgStyle === style.id
                         ? 'bg-[#a9967f] text-[#1c1c1e] border-[#a9967f] font-bold'
-                        : 'bg-[#1c1c1e] text-[#e1e1e0]/70 border-[#3a3a3c] hover:text-white'
+                        : 'bg-[#1c1c1e] text-[#e1e1e0]/75 border-[#3a3a3c] hover:text-white'
                     }`}
                   >
                     {style.label}

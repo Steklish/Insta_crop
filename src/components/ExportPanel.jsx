@@ -361,8 +361,8 @@ export default function ExportPanel({
 
         {/* Continuous Scale Multiplier Slider */}
         <div className="pt-2 border-t border-[#3a3a3c] space-y-1.5">
-          <div className="flex justify-between items-center text-[11px] font-medium text-[#e1e1e0]">
-            <span>Continuous Scaling Multiplier</span>
+          <div className="flex flex-wrap justify-between items-center gap-1 text-[11px] font-medium text-[#e1e1e0]">
+            <span>Scale Multiplier</span>
             <div className="flex items-center gap-1.5">
               <span className="font-mono text-[#a9967f] font-bold">{scaleSlider.toFixed(2)}x</span>
               <span className="text-[10px] text-[#a0a0a0]">
@@ -382,7 +382,7 @@ export default function ExportPanel({
           />
 
           {/* Quick Multiplier Buttons */}
-          <div className="flex items-center gap-1.5 pt-0.5 overflow-x-auto pb-0.5">
+          <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
             {[0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 3.0, 4.0].map((s) => (
               <button
                 key={s}

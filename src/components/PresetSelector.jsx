@@ -134,32 +134,33 @@ export default function PresetSelector({
     <div className="space-y-4">
       {/* 1. Custom Presets (Saved to Device Storage & File Import/Export) */}
       <div className="p-3 sm:p-3.5 rounded-2xl bg-[#252526] border border-[#3a3a3c] space-y-2.5">
-        <div className="flex items-center justify-between gap-1.5 flex-wrap">
-          <div className="flex items-center gap-1.5">
-            <Bookmark className="w-3.5 h-3.5 text-[#a9967f]" />
-            <h4 className="text-xs font-bold text-[#e1e1e0]">My Saved Presets</h4>
-            <span className="text-[10px] font-mono px-1.5 py-0.2 rounded-md bg-[#3a3a3c] text-[#a9967f]">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5 min-w-0">
+            <Bookmark className="w-3.5 h-3.5 text-[#a9967f] flex-shrink-0" />
+            <h4 className="text-xs font-bold text-[#e1e1e0] truncate">My Saved Presets</h4>
+            <span className="text-[10px] font-mono px-1.5 py-0.2 rounded-md bg-[#3a3a3c] text-[#a9967f] flex-shrink-0">
               {customPresets.length}
             </span>
           </div>
 
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-1.5 flex-shrink-0">
             <button
               onClick={() => setIsNamingPreset(true)}
-              className="flex items-center gap-1 px-2 py-1 rounded-lg bg-[#a9967f] hover:bg-[#7b7061] text-[#1c1c1e] text-[11px] font-bold transition-all shadow-sm active:scale-95"
+              className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#a9967f] hover:bg-[#7b7061] text-[#1c1c1e] text-[11px] font-bold transition-all shadow-sm active:scale-95 whitespace-nowrap"
               title="Save current aspect and adjustment settings as a preset on this phone"
             >
-              <Plus className="w-3 h-3" />
-              <span>Save Current</span>
+              <Plus className="w-3 h-3 flex-shrink-0" />
+              <span className="hidden sm:inline">Save Current</span>
+              <span className="sm:hidden">Save</span>
             </button>
 
             <button
               onClick={() => fileInputRef.current?.click()}
-              className="flex items-center gap-1 px-2 py-1 rounded-lg bg-[#3a3a3c] hover:bg-[#4a4a4c] text-[#e1e1e0] text-[11px] font-medium transition-all active:scale-95"
+              className="flex items-center gap-1 px-2 py-1 rounded-lg bg-[#3a3a3c] hover:bg-[#4a4a4c] text-[#e1e1e0] text-[11px] font-medium transition-all active:scale-95 whitespace-nowrap"
               title="Import a .json preset file from Android Downloads/Files"
             >
-              <FolderInput className="w-3 h-3 text-[#a9967f]" />
-              <span className="hidden xs:inline">Import</span>
+              <FolderInput className="w-3 h-3 text-[#a9967f] flex-shrink-0" />
+              <span>Import</span>
             </button>
             <input
               ref={fileInputRef}
@@ -209,58 +210,61 @@ export default function PresetSelector({
           </div>
         )}
 
-        {/* Custom Presets Grid */}
+        {/* Custom Presets Grid: 1 column on mobile (full readable names), 2 columns on sm+ */}
         {customPresets.length === 0 ? (
           <p className="text-[11px] text-[#a0a0a0] py-0.5">
-            Tap <strong className="text-[#e1e1e0]">+ Save Current</strong> to store your favorite margins, blur, and aspect settings, or <strong className="text-[#e1e1e0]">Import</strong> a .json file from your device.
+            Tap <strong className="text-[#e1e1e0]">+ Save</strong> to store your favorite margins, blur, and aspect settings, or <strong className="text-[#e1e1e0]">Import</strong> a .json file from your device.
           </p>
         ) : (
-          <div className="grid grid-cols-1 xs:grid-cols-2 gap-1.5 max-h-48 overflow-y-auto pr-0.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-56 overflow-y-auto pr-0.5">
             {customPresets.map((cp) => (
               <div
                 key={cp.id}
                 onClick={() => handleApplyCustomPreset(cp)}
-                className="group relative flex items-center justify-between p-2 rounded-xl bg-[#1c1c1e] hover:bg-[#2a2a2c] border border-[#3a3a3c] hover:border-[#a9967f]/60 cursor-pointer transition-all active:scale-[0.98]"
+                className="group relative flex flex-col gap-1.5 p-2.5 rounded-xl bg-[#1c1c1e] hover:bg-[#2a2a2c] border border-[#3a3a3c] hover:border-[#a9967f]/60 cursor-pointer transition-all active:scale-[0.98]"
               >
-                <div className="min-w-0 pr-1 flex-1">
-                  <div className="flex items-center gap-1 truncate">
-                    <span className="text-xs font-bold text-[#e1e1e0] truncate group-hover:text-[#a9967f]">
-                      {cp.name}
-                    </span>
-                    {cp.settings?.presetId && (
-                      <span className="text-[9px] font-mono px-1 py-0.2 rounded bg-[#3a3a3c] text-[#a9967f] flex-shrink-0">
-                        {cp.settings.presetId}
-                      </span>
-                    )}
-                    {cp.settings?.exportFormat && (
-                      <span className="text-[9px] font-mono font-bold px-1 py-0.2 rounded bg-[#a9967f]/20 text-[#a9967f] border border-[#a9967f]/30 flex-shrink-0">
-                        {cp.settings.exportFormat.replace('image/', '').toUpperCase()}
-                      </span>
-                    )}
-                  </div>
-                  <div className="text-[10px] text-[#a0a0a0] truncate mt-0.5">
-                    Blur: {cp.settings?.blur ?? 28} • Margin: {Math.round((cp.settings?.padding ?? 0.08) * 100)}%
-                    {cp.settings?.resolutionMode && cp.settings.resolutionMode !== '1x' && (
-                      <span> • {cp.settings.resolutionMode.toUpperCase()}</span>
-                    )}
+                {/* Row 1: Full Readable Preset Name + Quick Actions */}
+                <div className="flex items-center justify-between gap-2 min-w-0">
+                  <span className="text-xs font-bold text-[#e1e1e0] truncate group-hover:text-[#a9967f] min-w-0 flex-1">
+                    {cp.name}
+                  </span>
+
+                  <div className="flex items-center gap-0.5 flex-shrink-0">
+                    <button
+                      onClick={(e) => handleExportPreset(e, cp)}
+                      className="p-1.5 rounded-md text-[#a0a0a0] hover:text-[#a9967f] hover:bg-[#3a3a3c] transition-colors"
+                      title="Export preset to .json file in Downloads"
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      onClick={(e) => handleDeletePreset(e, cp.id, cp.name)}
+                      className="p-1.5 rounded-md text-[#a0a0a0] hover:text-[#F44336] hover:bg-[#F44336]/20 transition-colors"
+                      title="Delete preset"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-0.5 flex-shrink-0">
-                  <button
-                    onClick={(e) => handleExportPreset(e, cp)}
-                    className="p-1 rounded-md text-[#a0a0a0] hover:text-[#a9967f] hover:bg-[#3a3a3c] transition-colors"
-                    title="Export preset to .json file in Downloads"
-                  >
-                    <Download className="w-3.5 h-3.5" />
-                  </button>
-                  <button
-                    onClick={(e) => handleDeletePreset(e, cp.id, cp.name)}
-                    className="p-1 rounded-md text-[#a0a0a0] hover:text-[#F44336] hover:bg-[#F44336]/20 transition-colors"
-                    title="Delete preset"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
+                {/* Row 2: Aspect, Format & Summary Specs */}
+                <div className="flex flex-wrap items-center gap-1.5 text-[10px] text-[#b5b5b5]">
+                  {cp.settings?.presetId && (
+                    <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-[#3a3a3c] text-[#a9967f] font-semibold">
+                      {cp.settings.presetId}
+                    </span>
+                  )}
+                  {cp.settings?.exportFormat && (
+                    <span className="text-[10px] font-mono font-bold px-1.5 py-0.2 rounded bg-[#a9967f]/20 text-[#a9967f] border border-[#a9967f]/30">
+                      {cp.settings.exportFormat.replace('image/', '').toUpperCase()}
+                    </span>
+                  )}
+                  <span>
+                    Blur: {cp.settings?.blur ?? 28} • Margin: {Math.round((cp.settings?.padding ?? 0.08) * 100)}%
+                    {cp.settings?.resolutionMode && cp.settings.resolutionMode !== '1x'
+                      ? ` • ${cp.settings.resolutionMode.toUpperCase()}`
+                      : ''}
+                  </span>
                 </div>
               </div>
             ))}
@@ -312,16 +316,16 @@ export default function PresetSelector({
                 {isSelected && <Check className="w-3 h-3 xs:w-3.5 xs:h-3.5 text-[#a9967f] flex-shrink-0" />}
               </div>
 
-              <div className="text-[11px] xs:text-xs font-semibold text-[#e1e1e0] mt-0.5 truncate w-full">
+              <div className="text-xs font-semibold text-[#e1e1e0] mt-0.5 truncate w-full">
                 {preset.name}
               </div>
 
-              <div className="text-[9px] xs:text-[10px] text-[#e1e1e0]/60 truncate w-full mt-0.5">
+              <div className="text-[10px] text-[#e1e1e0]/70 truncate w-full mt-0.5">
                 {preset.category}
               </div>
 
               {preset.width && preset.height && (
-                <div className="text-[9px] xs:text-[10px] font-mono text-[#e1e1e0]/50 mt-0.5 xs:mt-1">
+                <div className="text-[10px] font-mono text-[#e1e1e0]/60 mt-0.5 xs:mt-1">
                   {preset.width} × {preset.height}
                 </div>
               )}
@@ -333,7 +337,7 @@ export default function PresetSelector({
       {/* Custom Dimensions Editor */}
       {selectedPreset.id === 'custom' && (
         <div className="p-3.5 sm:p-4 rounded-2xl bg-[#252526] border border-[#a9967f]/40 space-y-3 animate-fade-in shadow-xl">
-          <div className="flex items-center justify-between text-xs font-bold text-[#e1e1e0]">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-[#e1e1e0]">
             <span className="flex items-center gap-1.5 text-[#a9967f]">
               <Sliders className="w-3.5 h-3.5" />
               Custom Canvas Resolution
