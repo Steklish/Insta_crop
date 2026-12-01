@@ -22,6 +22,7 @@ import {
   downloadBlob,
   copyBlobToClipboard,
   shareImageFile,
+  ensureNoiseTextureLoaded,
 } from '../utils/canvas';
 
 /**
@@ -173,6 +174,10 @@ export default function ExportPanel({
   };
 
   const generateExportBlob = async () => {
+    if (canvasProps?.frostedGlass) {
+      await ensureNoiseTextureLoaded();
+    }
+
     // Create an offscreen canvas with full target export dimensions
     const offscreen = document.createElement('canvas');
     offscreen.width = exportDimensions.width;

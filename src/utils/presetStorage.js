@@ -34,11 +34,8 @@ export const DEFAULT_PRESET_SETTINGS = {
   glowBlur: 45,
   glowOpacity: 0.7,
   frostedGlass: false,
-  glassRoughness: 0.18,
-  glassSpecular: 0.25,
-  grainSize: 1.0,
-  grainDensity: 1.0,
-  grainColorMode: 'monochrome', // 'monochrome' | 'silver' | 'color'
+  glassRoughness: 0.45,
+  glassBlendMode: 'overlay', // 'overlay' | 'screen' | 'multiply'
   exportFormat: 'image/png',
   jpegQuality: 0.92,
   resolutionMode: '1x',

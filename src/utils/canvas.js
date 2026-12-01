@@ -1,6 +1,7 @@
 /**
  * Canvas utility & rendering engine for InstaCrop
  */
+import noiseTextureUrl from '../assets/noise.png';
 
 export function drawRoundedRectPath(ctx, x, y, width, height, radius) {
   if (!radius || radius <= 0) {
@@ -31,96 +32,50 @@ export function drawRoundedRectPath(ctx, x, y, width, height, radius) {
   ctx.closePath();
 }
 
-// Cache noise patterns by configuration key: `${grainSize}_${grainDensity}_${grainColorMode}`
-const noisePatternCache = new Map();
+// Preloaded FHD noise texture (1920x1080) for pixel-perfect 1:1 crop/repeat mapping
+let noiseTextureImg = null;
+let noiseTexturePromise = null;
+const noiseTextureListeners = new Set();
 
-function getNoisePattern(ctx, grainSize = 1.0, grainDensity = 1.0, grainColorMode = 'monochrome') {
-  const normSize = Math.max(0.5, Math.min(4.0, grainSize || 1.0));
-  const normDensity = Math.max(0.2, Math.min(2.0, grainDensity || 1.0));
-  const mode = grainColorMode || 'monochrome';
-  const cacheKey = `${normSize.toFixed(1)}_${normDensity.toFixed(1)}_${mode}`;
-
-  if (noisePatternCache.has(cacheKey)) {
-    return noisePatternCache.get(cacheKey);
+export function ensureNoiseTextureLoaded() {
+  if (noiseTextureImg && noiseTextureImg.complete && noiseTextureImg.naturalWidth > 0) {
+    return Promise.resolve(noiseTextureImg);
   }
+  if (noiseTexturePromise) return noiseTexturePromise;
 
+  noiseTexturePromise = new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      noiseTextureImg = img;
+      noiseTextureListeners.forEach((cb) => cb());
+      resolve(img);
+    };
+    img.onerror = () => {
+      noiseTexturePromise = null;
+      resolve(null);
+    };
+    img.src = noiseTextureUrl;
+  });
+
+  return noiseTexturePromise;
+}
+
+export function onNoiseTextureLoaded(cb) {
+  noiseTextureListeners.add(cb);
+  return () => noiseTextureListeners.delete(cb);
+}
+
+if (typeof window !== 'undefined') {
+  ensureNoiseTextureLoaded();
+}
+
+function getNoisePattern(ctx) {
+  if (!noiseTextureImg || !noiseTextureImg.complete || noiseTextureImg.naturalWidth === 0) {
+    return null;
+  }
   try {
-    const baseTile = 128;
-    const nCanvas = document.createElement('canvas');
-    nCanvas.width = baseTile;
-    nCanvas.height = baseTile;
-    const nCtx = nCanvas.getContext('2d');
-    if (!nCtx) return null;
-
-    // Generate procedural grain onto offscreen canvas
-    const imgData = nCtx.createImageData(baseTile, baseTile);
-    const data = imgData.data;
-    const len = data.length;
-    const threshold = 1.0 - normDensity * 0.45;
-
-    for (let i = 0; i < len; i += 4) {
-      if (Math.random() < threshold) {
-        data[i + 3] = 0;
-        continue;
-      }
-
-      if (mode === 'color') {
-        data[i] = Math.floor(Math.random() * 255);
-        data[i + 1] = Math.floor(Math.random() * 255);
-        data[i + 2] = Math.floor(Math.random() * 255);
-        data[i + 3] = Math.floor(Math.random() * 110) + 30;
-      } else if (mode === 'silver') {
-        // High-contrast reflective silver speckles
-        const v = Math.random() > 0.5 ? 255 : 40;
-        data[i] = v;
-        data[i + 1] = v;
-        data[i + 2] = v;
-        data[i + 3] = Math.floor(Math.random() * 120) + 40;
-      } else if (mode === 'dark') {
-        // Deep dark obsidian / carbon grain particles
-        const v = Math.floor(Math.random() * 45); // deep dark blacks / charcoals
-        data[i] = v;
-        data[i + 1] = v;
-        data[i + 2] = v;
-        data[i + 3] = Math.floor(Math.random() * 140) + 50;
-      } else if (mode === 'mixed') {
-        // Salt & pepper / mixed dual-tone grain (deep shadows + bright highlights)
-        const isBright = Math.random() > 0.48;
-        const v = isBright ? Math.floor(Math.random() * 70) + 185 : Math.floor(Math.random() * 45);
-        data[i] = v;
-        data[i + 1] = v;
-        data[i + 2] = v;
-        data[i + 3] = Math.floor(Math.random() * 120) + 45;
-      } else {
-        // Monochrome smooth matte frosted grain
-        const v = Math.floor(Math.random() * 255);
-        data[i] = v;
-        data[i + 1] = v;
-        data[i + 2] = v;
-        data[i + 3] = Math.floor(Math.random() * 90) + 25;
-      }
-    }
-
-    nCtx.putImageData(imgData, 0, 0);
-
-    let patternCanvas = nCanvas;
-    if (Math.abs(normSize - 1.0) > 0.05) {
-      // Scale noise tile to adjust grain particle size
-      const scaledTile = Math.round(baseTile * normSize);
-      const sCanvas = document.createElement('canvas');
-      sCanvas.width = scaledTile;
-      sCanvas.height = scaledTile;
-      const sCtx = sCanvas.getContext('2d');
-      sCtx.imageSmoothingEnabled = normSize > 1.4 ? false : true; // Crisp pixel grain when larger
-      sCtx.drawImage(nCanvas, 0, 0, scaledTile, scaledTile);
-      patternCanvas = sCanvas;
-    }
-
-    const pattern = ctx.createPattern(patternCanvas, 'repeat');
-    if (pattern) {
-      noisePatternCache.set(cacheKey, pattern);
-    }
-    return pattern;
+    // 'repeat' maps 1:1 pixels (crops if canvas <= 1920x1080, tiles seamlessly if larger) without resizing
+    return ctx.createPattern(noiseTextureImg, 'repeat');
   } catch (e) {
     return null;
   }
@@ -258,11 +213,8 @@ export function renderCanvas({
   glowBlur = 45,
   glowOpacity = 0.7,
   frostedGlass = false,
-  glassRoughness = 0.18,
-  glassSpecular = 0.25,
-  grainSize = 1.0,
-  grainDensity = 1.0,
-  grainColorMode = 'monochrome',
+  glassRoughness = 0.45,
+  glassBlendMode = 'overlay',
   rotation = 0,
   flipH = false,
   flipV = false,
@@ -347,28 +299,18 @@ export function renderCanvas({
       ctx.restore();
     }
 
-    // Frosted Glass VFX (Micro-surface roughness grain + frosted specular diffusion)
+    // Frosted Glass VFX (FHD pixel-perfect noise texture overlay)
     if (frostedGlass) {
-      ctx.save();
-      const pattern = getNoisePattern(ctx, grainSize, grainDensity, grainColorMode);
+      const pattern = getNoisePattern(ctx);
       if (pattern) {
-        // Micro-surface frosted grain
+        ctx.save();
+        const allowedModes = ['overlay', 'screen', 'multiply'];
+        ctx.globalCompositeOperation = allowedModes.includes(glassBlendMode) ? glassBlendMode : 'overlay';
         ctx.fillStyle = pattern;
-        ctx.globalAlpha = Math.min(0.8, Math.max(0.02, glassRoughness || 0.18));
+        ctx.globalAlpha = Math.min(1, Math.max(0, glassRoughness ?? 0.45));
         ctx.fillRect(0, 0, targetWidth, targetHeight);
+        ctx.restore();
       }
-
-      // Frosted specular sheen & ambient translucency
-      if (glassSpecular > 0) {
-        const sheenGradient = ctx.createLinearGradient(0, 0, targetWidth * 0.8, targetHeight);
-        sheenGradient.addColorStop(0, `rgba(255, 255, 255, ${Math.min(0.5, glassSpecular * 0.7)})`);
-        sheenGradient.addColorStop(0.35, `rgba(255, 255, 255, ${Math.min(0.2, glassSpecular * 0.2)})`);
-        sheenGradient.addColorStop(0.65, 'rgba(255, 255, 255, 0.0)');
-        sheenGradient.addColorStop(1, `rgba(255, 255, 255, ${Math.min(0.25, glassSpecular * 0.35)})`);
-        ctx.fillStyle = sheenGradient;
-        ctx.fillRect(0, 0, targetWidth, targetHeight);
-      }
-      ctx.restore();
     }
   } else {
     // Solid background

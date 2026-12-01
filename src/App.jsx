@@ -11,6 +11,7 @@ import {
   calculateCanvasDimensions,
   renderCanvas,
   loadImageFromSource,
+  onNoiseTextureLoaded,
 } from './utils/canvas';
 import {
   loadLastUsedSettings,
@@ -57,11 +58,9 @@ export default function App() {
   const [showBackground, setShowBackground] = useState(() => initialSettings?.showBackground ?? true);
   const [solidBackgroundColor, setSolidBackgroundColor] = useState(() => initialSettings?.solidBackgroundColor ?? '#0b0f19');
   const [frostedGlass, setFrostedGlass] = useState(() => initialSettings?.frostedGlass ?? false);
-  const [glassRoughness, setGlassRoughness] = useState(() => initialSettings?.glassRoughness ?? 0.18);
-  const [glassSpecular, setGlassSpecular] = useState(() => initialSettings?.glassSpecular ?? 0.25);
-  const [grainSize, setGrainSize] = useState(() => initialSettings?.grainSize ?? 1.0);
-  const [grainDensity, setGrainDensity] = useState(() => initialSettings?.grainDensity ?? 1.0);
-  const [grainColorMode, setGrainColorMode] = useState(() => initialSettings?.grainColorMode ?? 'monochrome');
+  const [glassRoughness, setGlassRoughness] = useState(() => initialSettings?.glassRoughness ?? 0.45);
+  const [glassBlendMode, setGlassBlendMode] = useState(() => initialSettings?.glassBlendMode ?? 'overlay');
+  const [noiseReadyTick, setNoiseReadyTick] = useState(0);
 
   // Foreground Controls
   const [padding, setPadding] = useState(() => initialSettings?.padding ?? 0.08);
@@ -223,10 +222,7 @@ export default function App() {
     solidBackgroundColor,
     frostedGlass,
     glassRoughness,
-    glassSpecular,
-    grainSize,
-    grainDensity,
-    grainColorMode,
+    glassBlendMode,
     textEnabled,
     textContent,
     textFontFamily,
@@ -242,6 +238,11 @@ export default function App() {
     textShadow,
     textStroke,
   };
+
+  // Re-render canvas once the FHD noise texture finishes loading
+  useEffect(() => {
+    return onNoiseTextureLoaded(() => setNoiseReadyTick((t) => t + 1));
+  }, []);
 
   // Live Canvas Rendering
   useEffect(() => {
@@ -259,7 +260,7 @@ export default function App() {
     });
 
     return () => cancelAnimationFrame(animFrameId);
-  }, [image, previewDimensions, canvasProps]);
+  }, [image, previewDimensions, canvasProps, noiseReadyTick]);
 
   // Transformation Actions
   const handleRotate = () => setRotation((prev) => (prev + 90) % 360);
@@ -347,11 +348,8 @@ export default function App() {
     setShowBackground(true);
     setSolidBackgroundColor('#0b0f19');
     setFrostedGlass(false);
-    setGlassRoughness(0.18);
-    setGlassSpecular(0.25);
-    setGrainSize(1.0);
-    setGrainDensity(1.0);
-    setGrainColorMode('monochrome');
+    setGlassRoughness(0.45);
+    setGlassBlendMode('overlay');
     setPadding(0.08);
     setPaddingX(0.08);
     setPaddingY(0.08);
@@ -414,10 +412,7 @@ export default function App() {
     if (typeof settings.glowOpacity === 'number') setGlowOpacity(settings.glowOpacity);
     if (typeof settings.frostedGlass === 'boolean') setFrostedGlass(settings.frostedGlass);
     if (typeof settings.glassRoughness === 'number') setGlassRoughness(settings.glassRoughness);
-    if (typeof settings.glassSpecular === 'number') setGlassSpecular(settings.glassSpecular);
-    if (typeof settings.grainSize === 'number') setGrainSize(settings.grainSize);
-    if (typeof settings.grainDensity === 'number') setGrainDensity(settings.grainDensity);
-    if (typeof settings.grainColorMode === 'string') setGrainColorMode(settings.grainColorMode);
+    if (typeof settings.glassBlendMode === 'string') setGlassBlendMode(settings.glassBlendMode);
     if (typeof settings.exportFormat === 'string') setExportFormat(settings.exportFormat);
     if (typeof settings.jpegQuality === 'number') setJpegQuality(settings.jpegQuality);
     if (typeof settings.resolutionMode === 'string') setResolutionMode(settings.resolutionMode);
@@ -488,10 +483,7 @@ export default function App() {
     glowOpacity,
     frostedGlass,
     glassRoughness,
-    glassSpecular,
-    grainSize,
-    grainDensity,
-    grainColorMode,
+    glassBlendMode,
     exportFormat,
     jpegQuality,
     resolutionMode,
@@ -549,10 +541,7 @@ export default function App() {
     glowOpacity,
     frostedGlass,
     glassRoughness,
-    glassSpecular,
-    grainSize,
-    grainDensity,
-    grainColorMode,
+    glassBlendMode,
     exportFormat,
     jpegQuality,
     resolutionMode,
@@ -714,14 +703,8 @@ export default function App() {
                     setFrostedGlass={setFrostedGlass}
                     glassRoughness={glassRoughness}
                     setGlassRoughness={setGlassRoughness}
-                    glassSpecular={glassSpecular}
-                    setGlassSpecular={setGlassSpecular}
-                    grainSize={grainSize}
-                    setGrainSize={setGrainSize}
-                    grainDensity={grainDensity}
-                    setGrainDensity={setGrainDensity}
-                    grainColorMode={grainColorMode}
-                    setGrainColorMode={setGrainColorMode}
+                    glassBlendMode={glassBlendMode}
+                    setGlassBlendMode={setGlassBlendMode}
                     padding={padding}
                     setPadding={handleSetPadding}
                     paddingX={paddingX}
