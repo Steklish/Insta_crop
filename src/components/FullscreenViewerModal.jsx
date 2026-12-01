@@ -164,15 +164,15 @@ export default function FullscreenViewerModal({
       onTouchEnd={handleTouchEnd}
     >
       {/* Top Header Bar - Remains crisp at 100% scale */}
-      <div className="flex items-center justify-between px-3 xs:px-5 py-2.5 xs:py-3 border-b border-[#3a3a3c] bg-[#252526]/80 backdrop-blur-md z-10 flex-shrink-0">
-        <div className="flex items-center gap-2">
-          <span className="px-2 py-0.5 rounded-full bg-[#3a3a3c] text-[#a9967f] text-[10px] xs:text-xs font-mono font-bold">
+      <div className="flex items-center justify-between gap-2 px-3 xs:px-5 py-2.5 xs:py-3 border-b border-[#3a3a3c] bg-[#252526]/80 backdrop-blur-md z-10 flex-shrink-0">
+        <div className="flex items-center gap-1.5 xs:gap-2 min-w-0">
+          <span className="px-2 py-0.5 rounded-full bg-[#3a3a3c] text-[#a9967f] text-[10px] xs:text-xs font-mono font-bold truncate">
             {preset?.name || 'Canvas'} ({preset?.label || ''})
           </span>
-          <span className="text-[10px] xs:text-xs text-[#e1e1e0]/60 font-mono hidden xs:inline">
+          <span className="text-[10px] xs:text-xs text-[#e1e1e0]/60 font-mono hidden xs:inline flex-shrink-0">
             {targetDimensions?.width} × {targetDimensions?.height} px
           </span>
-          <span className="px-1.5 py-0.5 rounded bg-[#1c1c1e] text-[10px] text-[#e1e1e0]/80 font-mono">
+          <span className="px-1.5 py-0.5 rounded bg-[#1c1c1e] text-[10px] text-[#e1e1e0]/80 font-mono flex-shrink-0">
             {Math.round(scale * 100)}%
           </span>
         </div>
@@ -226,12 +226,12 @@ export default function FullscreenViewerModal({
               transition: isDragging ? 'none' : 'transform 0.08s ease-out',
               transformOrigin: 'center center',
             }}
-            className="max-w-[90vw] max-h-[85vh] flex items-center justify-center pointer-events-none drop-shadow-2xl will-change-transform"
+            className="max-w-[94vw] max-h-[80dvh] flex items-center justify-center pointer-events-none drop-shadow-2xl will-change-transform"
           >
             <img
               src={dataUrl}
               alt="InstaCrop Fullscreen Canvas"
-              className="max-w-[90vw] max-h-[85vh] object-contain rounded-lg border border-[#3a3a3c]/70 shadow-2xl"
+              className="max-w-[94vw] max-h-[80dvh] object-contain rounded-lg border border-[#3a3a3c]/70 shadow-2xl"
               style={{
                 aspectRatio: `${targetDimensions?.width || 1080} / ${targetDimensions?.height || 1080}`,
               }}
@@ -243,7 +243,7 @@ export default function FullscreenViewerModal({
         )}
 
         {/* Floating Bottom Navigator / Gesture Hint */}
-        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 px-3 py-1.5 rounded-full bg-[#252526]/90 backdrop-blur-md border border-[#3a3a3c] text-[10px] text-[#e1e1e0]/70 flex items-center gap-2 pointer-events-none shadow-xl select-none">
+        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 px-3 py-1.5 rounded-full bg-[#252526]/90 backdrop-blur-md border border-[#3a3a3c] text-[10px] text-[#e1e1e0]/70 flex items-center gap-1.5 pointer-events-none shadow-xl select-none whitespace-nowrap max-w-[92vw] truncate">
           <Move className="w-3 h-3 text-[#a9967f]" />
           <span>Drag to pan • Pinch / Double-tap / Scroll to zoom</span>
         </div>

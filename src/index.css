@@ -18,6 +18,7 @@
 }
 
 @theme {
+  --breakpoint-xs: 24rem;
   --color-app-bg: #1c1c1e;
   --color-app-text: #e1e1e0;
   --color-app-primary: #a9967f;
@@ -105,4 +106,27 @@
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+@layer utilities {
+  /* Keep preview pinned at top while scrolling settings on portrait phones & desktop */
+  .sticky-preview-shell {
+    position: sticky;
+    top: 0;
+  }
+
+  @media (min-width: 1024px) {
+    .sticky-preview-shell {
+      position: sticky;
+      top: 0.5rem;
+    }
+  }
+
+  /* On ultra-short landscape phones, avoid locking ~200px to the viewport top */
+  @media (max-width: 1023px) and (max-height: 519px) {
+    .sticky-preview-shell {
+      position: relative;
+      top: auto;
+    }
+  }
 }

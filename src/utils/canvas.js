@@ -37,6 +37,13 @@ let noiseTextureImg = null;
 let noiseTexturePromise = null;
 const noiseTextureListeners = new Set();
 
+// Reusable offscreen buffer for fast LUT-based gamma adjustment without memory churn
+let baseNoisePixels = null;
+let gammaNoiseCanvas = null;
+let gammaNoiseCtx = null;
+let gammaNoiseImageData = null;
+let cachedGammaKey = null;
+
 export function ensureNoiseTextureLoaded() {
   if (noiseTextureImg && noiseTextureImg.complete && noiseTextureImg.naturalWidth > 0) {
     return Promise.resolve(noiseTextureImg);
@@ -47,6 +54,8 @@ export function ensureNoiseTextureLoaded() {
     const img = new Image();
     img.onload = () => {
       noiseTextureImg = img;
+      baseNoisePixels = null;
+      cachedGammaKey = null;
       noiseTextureListeners.forEach((cb) => cb());
       resolve(img);
     };
@@ -69,13 +78,70 @@ if (typeof window !== 'undefined') {
   ensureNoiseTextureLoaded();
 }
 
-function getNoisePattern(ctx) {
+function getAdjustedNoiseSource(gamma = 1.0) {
   if (!noiseTextureImg || !noiseTextureImg.complete || noiseTextureImg.naturalWidth === 0) {
     return null;
   }
+
+  const normGamma = Math.max(0.25, Math.min(2.5, Number(gamma) || 1.0));
+  if (Math.abs(normGamma - 1.0) < 0.01) {
+    return noiseTextureImg;
+  }
+
+  const gammaKey = normGamma.toFixed(2);
+  if (gammaNoiseCanvas && cachedGammaKey === gammaKey) {
+    return gammaNoiseCanvas;
+  }
+
+  const w = noiseTextureImg.naturalWidth;
+  const h = noiseTextureImg.naturalHeight;
+
+  if (!baseNoisePixels) {
+    const decodeCanvas = document.createElement('canvas');
+    decodeCanvas.width = w;
+    decodeCanvas.height = h;
+    const decodeCtx = decodeCanvas.getContext('2d', { willReadFrequently: true });
+    if (!decodeCtx) return noiseTextureImg;
+    decodeCtx.drawImage(noiseTextureImg, 0, 0);
+    baseNoisePixels = decodeCtx.getImageData(0, 0, w, h).data;
+  }
+
+  if (!gammaNoiseCanvas || gammaNoiseCanvas.width !== w || gammaNoiseCanvas.height !== h) {
+    gammaNoiseCanvas = document.createElement('canvas');
+    gammaNoiseCanvas.width = w;
+    gammaNoiseCanvas.height = h;
+    gammaNoiseCtx = gammaNoiseCanvas.getContext('2d');
+    if (!gammaNoiseCtx) return noiseTextureImg;
+    gammaNoiseImageData = gammaNoiseCtx.createImageData(w, h);
+  }
+
+  // Build 256-entry power-law gamma LUT (gamma > 1 brightens midtones, < 1 darkens midtones)
+  const lut = new Uint8ClampedArray(256);
+  const invGamma = 1 / normGamma;
+  for (let i = 0; i < 256; i++) {
+    lut[i] = Math.round(Math.pow(i / 255, invGamma) * 255);
+  }
+
+  const src = baseNoisePixels;
+  const dst = gammaNoiseImageData.data;
+  for (let i = 0, len = src.length; i < len; i += 4) {
+    dst[i] = lut[src[i]];
+    dst[i + 1] = lut[src[i + 1]];
+    dst[i + 2] = lut[src[i + 2]];
+    dst[i + 3] = src[i + 3];
+  }
+
+  gammaNoiseCtx.putImageData(gammaNoiseImageData, 0, 0);
+  cachedGammaKey = gammaKey;
+  return gammaNoiseCanvas;
+}
+
+function getNoisePattern(ctx, gamma = 1.0) {
   try {
+    const source = getAdjustedNoiseSource(gamma);
+    if (!source) return null;
     // 'repeat' maps 1:1 pixels (crops if canvas <= 1920x1080, tiles seamlessly if larger) without resizing
-    return ctx.createPattern(noiseTextureImg, 'repeat');
+    return ctx.createPattern(source, 'repeat');
   } catch (e) {
     return null;
   }
@@ -215,6 +281,7 @@ export function renderCanvas({
   frostedGlass = false,
   glassRoughness = 0.45,
   glassBlendMode = 'overlay',
+  glassGamma = 1.0,
   rotation = 0,
   flipH = false,
   flipV = false,
@@ -301,7 +368,7 @@ export function renderCanvas({
 
     // Frosted Glass VFX (FHD pixel-perfect noise texture overlay)
     if (frostedGlass) {
-      const pattern = getNoisePattern(ctx);
+      const pattern = getNoisePattern(ctx, glassGamma);
       if (pattern) {
         ctx.save();
         const allowedModes = ['overlay', 'screen', 'multiply'];

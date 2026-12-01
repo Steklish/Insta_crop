@@ -302,7 +302,7 @@ export default function ExportPanel({
       <div className="p-3.5 rounded-2xl bg-[#252526] border border-[#3a3a3c] space-y-3">
         {/* Custom Exact Pixels Editor */}
         <div>
-          <div className="flex items-center justify-between mb-2">
+          <div className="flex flex-wrap items-center justify-between gap-1.5 mb-2">
             <span className="text-xs font-semibold text-[#e1e1e0] flex items-center gap-1.5">
               <Sliders className="w-3.5 h-3.5 text-[#a9967f]" />
               <span>Exact Output Resolution (px)</span>
@@ -453,7 +453,7 @@ export default function ExportPanel({
               type="text"
               value={filename}
               onChange={(e) => setFilename(e.target.value)}
-              className="bg-transparent text-[#e1e1e0] text-xs font-mono flex-1 focus:outline-none"
+              className="bg-transparent text-[#e1e1e0] text-xs font-mono flex-1 min-w-0 focus:outline-none"
               placeholder={formatDefaultExportFilename(originalFilename, preset?.id)}
             />
             <span className="text-[#a0a0a0] text-xs font-mono">.{selectedFormatObj.ext}</span>

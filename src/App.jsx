@@ -60,6 +60,7 @@ export default function App() {
   const [frostedGlass, setFrostedGlass] = useState(() => initialSettings?.frostedGlass ?? false);
   const [glassRoughness, setGlassRoughness] = useState(() => initialSettings?.glassRoughness ?? 0.45);
   const [glassBlendMode, setGlassBlendMode] = useState(() => initialSettings?.glassBlendMode ?? 'overlay');
+  const [glassGamma, setGlassGamma] = useState(() => initialSettings?.glassGamma ?? 1.0);
   const [noiseReadyTick, setNoiseReadyTick] = useState(0);
 
   // Foreground Controls
@@ -223,6 +224,7 @@ export default function App() {
     frostedGlass,
     glassRoughness,
     glassBlendMode,
+    glassGamma,
     textEnabled,
     textContent,
     textFontFamily,
@@ -350,6 +352,7 @@ export default function App() {
     setFrostedGlass(false);
     setGlassRoughness(0.45);
     setGlassBlendMode('overlay');
+    setGlassGamma(1.0);
     setPadding(0.08);
     setPaddingX(0.08);
     setPaddingY(0.08);
@@ -413,6 +416,7 @@ export default function App() {
     if (typeof settings.frostedGlass === 'boolean') setFrostedGlass(settings.frostedGlass);
     if (typeof settings.glassRoughness === 'number') setGlassRoughness(settings.glassRoughness);
     if (typeof settings.glassBlendMode === 'string') setGlassBlendMode(settings.glassBlendMode);
+    if (typeof settings.glassGamma === 'number') setGlassGamma(settings.glassGamma);
     if (typeof settings.exportFormat === 'string') setExportFormat(settings.exportFormat);
     if (typeof settings.jpegQuality === 'number') setJpegQuality(settings.jpegQuality);
     if (typeof settings.resolutionMode === 'string') setResolutionMode(settings.resolutionMode);
@@ -484,6 +488,7 @@ export default function App() {
     frostedGlass,
     glassRoughness,
     glassBlendMode,
+    glassGamma,
     exportFormat,
     jpegQuality,
     resolutionMode,
@@ -542,6 +547,7 @@ export default function App() {
     frostedGlass,
     glassRoughness,
     glassBlendMode,
+    glassGamma,
     exportFormat,
     jpegQuality,
     resolutionMode,
@@ -568,7 +574,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#1c1c1e] text-[#e1e1e0] font-sans pb-20 xs:pb-24 lg:pb-6">
+    <div className="min-h-dvh flex flex-col bg-[#1c1c1e] text-[#e1e1e0] font-sans pb-20 xs:pb-24 lg:pb-6">
       {/* Toast Notification */}
       {toast && (
         <div className="fixed top-3 xs:top-4 left-1/2 -translate-x-1/2 z-50 flex items-center gap-1.5 xs:gap-2 px-3 xs:px-4 py-2 xs:py-2.5 rounded-2xl bg-[#2a2a2c] text-[#e1e1e0] text-[11px] xs:text-xs font-semibold shadow-2xl shadow-black/60 border border-[#a9967f]/50 animate-fade-in max-w-[90vw] truncate">
@@ -584,9 +590,9 @@ export default function App() {
             onFileSelect={(file) => handleLoadImage(file, file.name)}
           />
         ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-2.5 xs:gap-4 sm:gap-5 items-start">
+          <div className="flex flex-col lg:grid lg:grid-cols-12 gap-2.5 xs:gap-4 sm:gap-5 items-stretch lg:items-start">
             {/* LEFT COLUMN / MOBILE PINNED: Canvas Preview */}
-            <div className="sticky top-0 lg:top-2 z-20 bg-[#1c1c1e] pt-0.5 pb-1 xs:pb-2 lg:pb-0 lg:col-span-7 xl:col-span-8">
+            <div className="sticky-preview-shell w-full z-20 bg-[#1c1c1e] pt-0.5 pb-1.5 lg:pb-0 lg:col-span-7 xl:col-span-8">
               <CanvasPreview
                 canvasRef={canvasRef}
                 originalImage={image}
@@ -605,7 +611,7 @@ export default function App() {
             </div>
 
             {/* RIGHT COLUMN: Controls & Settings */}
-            <div className="lg:col-span-5 xl:col-span-4 space-y-4 sm:space-y-5">
+            <div className="w-full lg:col-span-5 xl:col-span-4 space-y-4 sm:space-y-5 min-w-0">
               {/* Desktop Sub-tabs */}
               <div className="hidden lg:flex rounded-2xl bg-[#252526] p-1 border border-[#3a3a3c]">
                 <button
@@ -705,6 +711,8 @@ export default function App() {
                     setGlassRoughness={setGlassRoughness}
                     glassBlendMode={glassBlendMode}
                     setGlassBlendMode={setGlassBlendMode}
+                    glassGamma={glassGamma}
+                    setGlassGamma={setGlassGamma}
                     padding={padding}
                     setPadding={handleSetPadding}
                     paddingX={paddingX}

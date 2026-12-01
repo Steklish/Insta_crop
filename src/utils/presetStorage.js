@@ -36,6 +36,7 @@ export const DEFAULT_PRESET_SETTINGS = {
   frostedGlass: false,
   glassRoughness: 0.45,
   glassBlendMode: 'overlay', // 'overlay' | 'screen' | 'multiply'
+  glassGamma: 1.0,
   exportFormat: 'image/png',
   jpegQuality: 0.92,
   resolutionMode: '1x',

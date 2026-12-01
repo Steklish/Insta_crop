@@ -28,13 +28,13 @@ export default function CanvasPreview({
       {/* Canvas Viewport Frame */}
       <div
         onClick={onOpenFullscreen}
-        className="group relative flex items-center justify-center w-full max-h-[34vh] xs:max-h-[40vh] sm:max-h-[50vh] lg:max-h-[62vh] rounded-xl sm:rounded-2xl overflow-hidden canvas-checkerboard border border-[#3a3a3c] shadow-inner cursor-zoom-in"
+        className="group relative flex items-center justify-center w-full min-h-[188px] sm:min-h-[224px] max-h-[32vh] xs:max-h-[36vh] sm:max-h-[48vh] lg:max-h-[62vh] rounded-xl sm:rounded-2xl overflow-hidden canvas-checkerboard border border-[#3a3a3c] shadow-inner cursor-zoom-in p-1 sm:p-1.5"
         title="Click anywhere to view fullscreen (zoom and navigate)"
       >
         {/* The Live Render Canvas */}
         <canvas
           ref={canvasRef}
-          className="max-w-full max-h-[34vh] xs:max-h-[40vh] sm:max-h-[50vh] lg:max-h-[62vh] object-contain transition-transform duration-200 group-hover:scale-[1.005]"
+          className="max-w-full max-h-[30vh] xs:max-h-[34vh] sm:max-h-[46vh] lg:max-h-[60vh] object-contain transition-transform duration-200 group-hover:scale-[1.005]"
           style={{
             aspectRatio: `${targetDimensions.width} / ${targetDimensions.height}`,
           }}
@@ -43,7 +43,7 @@ export default function CanvasPreview({
         {/* Top Left: 2-Row Compact Preset & Resolution Island */}
         <div
           onClick={(e) => e.stopPropagation()}
-          className="absolute top-2 left-2 z-10 flex flex-col justify-center px-2.5 py-1 rounded-xl bg-[#1c1c1e]/85 backdrop-blur-md border border-[#3a3a3c]/80 text-[#e1e1e0] shadow-lg pointer-events-auto select-none leading-tight max-w-[55%] sm:max-w-xs"
+          className="absolute top-1.5 left-1.5 sm:top-2 sm:left-2 z-10 flex flex-col justify-center px-2 sm:px-2.5 py-1 rounded-xl bg-[#1c1c1e]/85 backdrop-blur-md border border-[#3a3a3c]/80 text-[#e1e1e0] shadow-lg pointer-events-auto select-none leading-tight max-w-[calc(100%-3.25rem)] sm:max-w-xs"
         >
           <div className="font-bold text-[10px] sm:text-xs text-white truncate">
             {preset.name} <span className="text-[#a9967f] font-normal">({preset.label})</span>
@@ -56,7 +56,7 @@ export default function CanvasPreview({
         {/* Right Side: Strictly Fixed-Width Vertical Floating Island */}
         <div
           onClick={(e) => e.stopPropagation()}
-          className="absolute top-2 right-2 z-10 flex flex-col items-center gap-1 p-1 rounded-xl bg-[#1c1c1e]/85 backdrop-blur-xl border border-[#3a3a3c]/90 shadow-2xl pointer-events-auto w-9 select-none"
+          className="absolute top-1.5 right-1.5 sm:top-2 sm:right-2 z-10 flex flex-col items-center gap-0.5 sm:gap-1 p-0.5 sm:p-1 rounded-xl bg-[#1c1c1e]/85 backdrop-blur-xl border border-[#3a3a3c]/90 shadow-2xl pointer-events-auto w-7.5 sm:w-9 select-none"
         >
           {/* Fullscreen Button */}
           {onOpenFullscreen && (
@@ -66,10 +66,10 @@ export default function CanvasPreview({
                 e.stopPropagation();
                 onOpenFullscreen();
               }}
-              className="w-7 h-7 flex-shrink-0 flex items-center justify-center rounded-lg bg-[#252526]/80 hover:bg-[#3a3a3c] text-[#a9967f] hover:text-white transition-all active:scale-90"
+              className="w-6 h-6 sm:w-7 sm:h-7 flex-shrink-0 flex items-center justify-center rounded-lg bg-[#252526]/80 hover:bg-[#3a3a3c] text-[#a9967f] hover:text-white transition-all active:scale-90"
               title="Open fullscreen (zoom & pan)"
             >
-              <Maximize2 className="w-3.5 h-3.5" />
+              <Maximize2 className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
             </button>
           )}
 
@@ -81,15 +81,15 @@ export default function CanvasPreview({
                 e.stopPropagation();
                 onReset();
               }}
-              className="w-7 h-7 flex-shrink-0 flex items-center justify-center rounded-lg bg-[#252526]/80 hover:bg-[#F44336]/20 text-[#e1e1e0]/80 hover:text-[#F44336] transition-all active:scale-90"
+              className="w-6 h-6 sm:w-7 sm:h-7 flex-shrink-0 flex items-center justify-center rounded-lg bg-[#252526]/80 hover:bg-[#F44336]/20 text-[#e1e1e0]/80 hover:text-[#F44336] transition-all active:scale-90"
               title="Upload another photo / Start over"
             >
-              <RefreshCw className="w-3.5 h-3.5" />
+              <RefreshCw className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
             </button>
           )}
 
           {/* Subtle Hairline Divider */}
-          <div className="w-4 h-[1px] bg-[#3a3a3c]/80 my-0.5 flex-shrink-0" />
+          <div className="w-3.5 sm:w-4 h-[1px] bg-[#3a3a3c]/80 my-0.5 flex-shrink-0" />
 
           {/* Rotate Button: Strict square, active gold border & corner indicator */}
           <button
@@ -98,16 +98,16 @@ export default function CanvasPreview({
               e.stopPropagation();
               onRotate();
             }}
-            className={`w-7 h-7 flex-shrink-0 flex items-center justify-center rounded-lg border transition-all active:scale-90 relative ${
+            className={`w-6 h-6 sm:w-7 sm:h-7 flex-shrink-0 flex items-center justify-center rounded-lg border transition-all active:scale-90 relative ${
               rotation !== 0
                 ? 'bg-[#a9967f]/25 border-[#a9967f] text-[#a9967f]'
                 : 'bg-[#252526]/80 hover:bg-[#3a3a3c] border-transparent text-[#e1e1e0]'
             }`}
             title={`Rotate 90° clockwise (current: ${rotation}°)`}
           >
-            <RotateCw className="w-3.5 h-3.5" />
+            <RotateCw className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
             {rotation !== 0 && (
-              <span className="w-1.5 h-1.5 rounded-full bg-[#a9967f] absolute top-1 right-1" />
+              <span className="w-1.5 h-1.5 rounded-full bg-[#a9967f] absolute top-0.5 right-0.5 sm:top-1 sm:right-1" />
             )}
           </button>
 
@@ -118,16 +118,16 @@ export default function CanvasPreview({
               e.stopPropagation();
               onFlipH();
             }}
-            className={`w-7 h-7 flex-shrink-0 flex items-center justify-center rounded-lg border transition-all active:scale-90 relative ${
+            className={`w-6 h-6 sm:w-7 sm:h-7 flex-shrink-0 flex items-center justify-center rounded-lg border transition-all active:scale-90 relative ${
               flipH
                 ? 'bg-[#a9967f]/25 border-[#a9967f] text-[#a9967f]'
                 : 'bg-[#252526]/80 hover:bg-[#3a3a3c] border-transparent text-[#e1e1e0]'
             }`}
             title="Flip horizontally"
           >
-            <FlipHorizontal className="w-3.5 h-3.5" />
+            <FlipHorizontal className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
             {flipH && (
-              <span className="w-1.5 h-1.5 rounded-full bg-[#a9967f] absolute top-1 right-1" />
+              <span className="w-1.5 h-1.5 rounded-full bg-[#a9967f] absolute top-0.5 right-0.5 sm:top-1 sm:right-1" />
             )}
           </button>
 
@@ -138,16 +138,16 @@ export default function CanvasPreview({
               e.stopPropagation();
               onFlipV();
             }}
-            className={`w-7 h-7 flex-shrink-0 flex items-center justify-center rounded-lg border transition-all active:scale-90 relative ${
+            className={`w-6 h-6 sm:w-7 sm:h-7 flex-shrink-0 flex items-center justify-center rounded-lg border transition-all active:scale-90 relative ${
               flipV
                 ? 'bg-[#a9967f]/25 border-[#a9967f] text-[#a9967f]'
                 : 'bg-[#252526]/80 hover:bg-[#3a3a3c] border-transparent text-[#e1e1e0]'
             }`}
             title="Flip vertically"
           >
-            <FlipVertical className="w-3.5 h-3.5" />
+            <FlipVertical className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
             {flipV && (
-              <span className="w-1.5 h-1.5 rounded-full bg-[#a9967f] absolute top-1 right-1" />
+              <span className="w-1.5 h-1.5 rounded-full bg-[#a9967f] absolute top-0.5 right-0.5 sm:top-1 sm:right-1" />
             )}
           </button>
 
@@ -158,10 +158,10 @@ export default function CanvasPreview({
               e.stopPropagation();
               onResetPosition();
             }}
-            className="w-7 h-7 flex-shrink-0 flex items-center justify-center rounded-lg bg-[#252526]/80 hover:bg-[#3a3a3c] text-[#e1e1e0]/70 hover:text-white transition-all active:scale-90"
+            className="w-6 h-6 sm:w-7 sm:h-7 flex-shrink-0 flex items-center justify-center rounded-lg bg-[#252526]/80 hover:bg-[#3a3a3c] text-[#e1e1e0]/70 hover:text-white transition-all active:scale-90"
             title="Center image position"
           >
-            <Move className="w-3.5 h-3.5" />
+            <Move className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
           </button>
         </div>
       </div>

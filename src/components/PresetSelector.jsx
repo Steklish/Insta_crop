@@ -197,7 +197,7 @@ export default function PresetSelector({
                   if (e.key === 'Enter') handleSavePreset();
                   if (e.key === 'Escape') setIsNamingPreset(false);
                 }}
-                className="flex-1 px-2.5 py-1.5 rounded-lg bg-[#2a2a2c] border border-[#3a3a3c] text-[#e1e1e0] text-xs focus:outline-none focus:border-[#a9967f]"
+                className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-[#2a2a2c] border border-[#3a3a3c] text-[#e1e1e0] text-xs focus:outline-none focus:border-[#a9967f]"
               />
               <button
                 onClick={handleSavePreset}
@@ -301,7 +301,7 @@ export default function PresetSelector({
                 </span>
               )}
 
-              <div className="flex items-center gap-1 w-full">
+              <div className="flex items-center gap-1.5 w-full">
                 <span
                   className={`text-xs xs:text-sm font-extrabold ${
                     isSelected ? 'text-[#a9967f]' : 'text-[#e1e1e0]'
@@ -309,7 +309,7 @@ export default function PresetSelector({
                 >
                   {preset.label}
                 </span>
-                {isSelected && <Check className="w-3 h-3 xs:w-3.5 xs:h-3.5 text-[#a9967f] ml-auto" />}
+                {isSelected && <Check className="w-3 h-3 xs:w-3.5 xs:h-3.5 text-[#a9967f] flex-shrink-0" />}
               </div>
 
               <div className="text-[11px] xs:text-xs font-semibold text-[#e1e1e0] mt-0.5 truncate w-full">
